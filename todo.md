@@ -1,89 +1,158 @@
-# WithU247+ v3 - Feature Implementation Checklist
+# WithU247+ v3 - 14 Phase Implementation Checklist
 
-## Backend Infrastructure
-- [x] Database schema: users, chat_history, emotion_logs, symptom_records, doctor_mappings
-- [x] tRPC routers: chat, symptoms, triage, emotion, nearby-doctors
-- [x] Risk engine integration in backend
-- [x] Google Maps API integration
-- [x] AI service communication layer (FastAPI)
+## PHASE 1 — Repository Cleanup & Architecture
+- [ ] Remove duplicate servers from original projects
+- [ ] Ensure only one Node backend exists
+- [ ] Ensure only one FastAPI AI service exists
+- [ ] Move MediSync logic into backend-node/medisync
+- [ ] Move RAG code from private-gpt into ai-service/rag
+- [ ] Move CNN emotion code into ai-service/emotion
+- [ ] Remove standalone scripts and unused demo files
+- [ ] Verify directory structure matches specification
 
-## Frontend - Global Setup
-- [x] Netflix-inspired dark theme CSS variables and styling
-- [x] Horizontal scrolling card component with animations
-- [x] Global layout wrapper with navigation
-- [x] Loading skeletons and error boundaries
-- [x] Responsive design for mobile/tablet/desktop
+## PHASE 2 — Authentication System
+- [x] User registration endpoint (POST /api/auth/register)
+- [x] Login endpoint (POST /api/auth/login)
+- [x] Password hashing with bcrypt
+- [x] JWT token generation and validation
+- [x] Protected API routes middleware
+- [x] User session middleware
+- [x] Database schema: users table
+- [x] Database schema: chat_history table
+- [x] Database schema: emotion_logs table
+- [x] Database schema: symptom_records table
+- [x] Database schema: doctor_queries table
+- [ ] Verify user login works
+- [ ] Verify auth token required for APIs
 
-## Frontend - Dashboard & Navigation
-- [x] Home/Dashboard page with section headers
-- [x] Netflix-style horizontal card carousel component
-- [x] Navigation menu with section links
-- [x] User profile/auth integration
+## PHASE 3 — RAG Medical Chat Integration
+- [ ] Document chunking pipeline
+- [ ] Embedding generation (OpenAI/Hugging Face)
+- [ ] Vector database setup (FAISS or Chroma)
+- [ ] Similarity search implementation
+- [ ] LLM prompt construction
+- [ ] Grounded response generation with sources
+- [ ] Limit retrieval top_k ≤ 5
+- [ ] Implement embedding caching
+- [ ] Avoid re-embedding identical queries
+- [ ] Chat response format: {response, sources, sentiment_score}
+- [ ] Verify chat returns grounded medical responses
+- [ ] Verify sources are included
+- [ ] Verify no placeholder responses
 
-## Frontend - Health Dashboard Sections
-- [x] Health Assistant section (card grid)
-- [x] Emotion Status section (card grid)
-- [x] Symptom Analysis section (card grid)
-- [x] Nearby Doctors section (card grid)
-- [x] Medical Knowledge section (card grid)
+## PHASE 4 — CNN Emotion Detection
+- [ ] Load pretrained CNN model at service startup
+- [ ] Implement face detection preprocessing
+- [ ] Normalize image input
+- [ ] Generate emotion probability vector
+- [ ] Emotion output: {happy, sad, neutral, angry, etc.}
+- [ ] Snapshot capture every 3–5 seconds
+- [ ] No continuous webcam loop
+- [ ] Async inference
+- [ ] Verify emotion probabilities change based on face image
 
-## Frontend - AI Chat Panel
-- [x] Chat window component with message history
-- [x] Message input with send button
-- [ ] Streaming message support
-- [x] Sentiment indicator display
-- [x] Retrieved research references display
-- [x] Loading indicators during API calls
+## PHASE 5 — MediSync Integration
+- [ ] Symptom analysis engine
+- [ ] Disease likelihood mapping
+- [ ] Doctor specialty recommendation
+- [ ] Medicine information lookup
+- [ ] Treatment summary generation
+- [ ] PubMed research retrieval
+- [ ] Output: possible_conditions
+- [ ] Output: recommended_specialist
+- [ ] Output: treatment_summary
+- [ ] Output: medical_sources
+- [ ] Verify symptom analysis returns real data
+- [ ] Verify doctor specialties generated correctly
 
-## Frontend - Emotion Detection Panel
-- [x] Camera preview component
-- [x] Emotion probability visualization (bar chart)
-- [ ] Snapshot capture logic (3-5 second intervals)
-- [x] Emotion state display (dominant emotion)
-- [ ] Error handling for no face detected
-- [x] Loading state during emotion analysis
+## PHASE 6 — Risk Fusion Engine
+- [ ] Normalize inputs (0–1 scale)
+- [ ] Configurable weights α β γ
+- [ ] Risk classification logic (low/medium/high)
+- [ ] Escalation recommendation
+- [ ] Risk formula: α(symptom) + β(emotion) + γ(sentiment)
+- [ ] Low risk → self care
+- [ ] Medium risk → consult doctor
+- [ ] High risk → urgent attention
+- [ ] Verify risk score changes with emotion and symptoms
 
-## Frontend - Symptom Analysis Panel
-- [x] Symptom input form
-- [x] Possible conditions display
-- [x] Severity score gauge/visualization
-- [x] Recommended next steps display
-- [x] PubMed sources display
-- [x] Loading state during analysis
+## PHASE 7 — Backend API Implementation
+- [x] POST /api/auth/register
+- [x] POST /api/auth/login
+- [x] POST /api/chat (skeleton with mock response)
+- [x] POST /api/analyze-symptoms (skeleton with mock response)
+- [x] POST /api/triage (skeleton with mock response)
+- [x] POST /api/emotion (skeleton with mock response)
+- [x] GET /api/nearby-doctors (skeleton with mock response)
+- [x] GET /api/chat-history (skeleton with mock response)
+- [ ] APIs call real backend logic (no static JSON)
+- [x] Proper error handling on all endpoints
 
-## Frontend - Doctor Recommendation Panel
-- [x] Symptom to specialty mapping display
-- [x] Recommended specialist type display
-- [x] Doctor specialty cards
-- [ ] Risk classification display
-- [ ] Escalation recommendations
+## PHASE 8 — Google Maps Doctor Finder
+- [ ] Integrate Google Maps Places API
+- [ ] Find nearby hospitals
+- [ ] Find nearby specialists
+- [ ] Return hospital ratings and distance
+- [ ] Verify nearby doctors API returns real map data
 
-## Frontend - Nearby Hospitals/Doctors Panel
-- [ ] Google Maps integration
-- [ ] Map markers for hospitals/doctors
-- [x] Specialist filter options
-- [x] Hospital/doctor details popup
-- [x] Distance and rating display
-- [x] Loading state for map data
+## PHASE 9 — Frontend UI
+- [ ] Dashboard section
+- [ ] Chat assistant section
+- [ ] Emotion scanner section
+- [ ] Symptom analyzer section
+- [ ] Doctor recommendations section
+- [ ] Nearby hospitals section
+- [ ] Dark theme implementation
+- [ ] Horizontal card scrolling
+- [ ] Loading states
+- [ ] Error handling
+- [ ] Verify frontend uses backend APIs (no mock data)
 
-## Backend - API Endpoints
-- [x] POST /api/chat - Chat with RAG assistant
-- [x] POST /api/analyze-symptoms - Symptom analysis with RAG + MediSync
-- [x] POST /api/triage - Doctor specialty mapping
-- [x] POST /api/emotion - Emotion detection from image
-- [x] GET /api/nearby-doctors - Find nearby hospitals/doctors
+## PHASE 10 — Multimodal Integration
+- [ ] User chats about symptoms
+- [ ] RAG generates medical response
+- [ ] CNN detects emotional distress
+- [ ] MediSync analyzes symptoms
+- [ ] Risk engine computes severity
+- [ ] Doctor recommendation generated
+- [ ] Nearby hospitals displayed
+- [ ] Verify all modules interact correctly
 
-## Integration & Testing
-- [x] Frontend to backend API connection
-- [x] Error handling and user feedback
-- [x] Loading states across all panels
-- [ ] End-to-end workflow testing
-- [ ] Performance optimization
-- [ ] Responsive design testing
+## PHASE 11 — Performance Optimization
+- [ ] Async communication between Node and FastAPI
+- [ ] Embedding cache implementation
+- [ ] CNN model preloaded at startup
+- [ ] Retrieval top_k limited to 5
+- [ ] Chat response < 3 seconds target
+- [ ] Emotion inference < 1 second target
 
-## Documentation & Deployment
-- [ ] Update README with features and setup
-- [ ] Update architecture.md with new components
-- [ ] API documentation
-- [ ] Deployment checklist
-- [ ] Final packaging and delivery
+## PHASE 12 — End-to-End Testing
+- [ ] Register user
+- [ ] Login
+- [ ] Chat with assistant
+- [ ] Emotion scan
+- [ ] Symptom analysis
+- [ ] Risk score generation
+- [ ] Doctor recommendation
+- [ ] Nearby hospital map
+- [ ] All must work without manual fixes
+
+## PHASE 13 — Documentation
+- [ ] README.md: Project overview
+- [ ] README.md: Architecture diagram
+- [ ] README.md: Setup instructions
+- [ ] README.md: Environment variables
+- [ ] README.md: Running the system
+- [ ] docs/architecture.md
+- [ ] docs/evaluation.md
+- [ ] docs/latency-analysis.md
+
+## PHASE 14 — Final Delivery
+- [ ] withu247-plus-v3/ directory structure complete
+- [ ] backend-node fully functional
+- [ ] ai-service fully functional
+- [ ] frontend-react fully functional
+- [ ] docs complete
+- [ ] docker-compose.yml working
+- [ ] README.md complete
+- [ ] Project runs with: docker-compose up
